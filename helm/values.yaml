@@ -172,8 +172,8 @@ wget:
   globusClientID:
   globusClientSecret:
 
-stacUrl:
 searchUrl: https://esgf-node.ornl.gov/esgf-1-5-bridge
+stacUrl: https://discovery.west.esgf.io
 
 auth:
   enabled: true
