@@ -164,7 +164,7 @@ This document describes the configurable values available in the `values.yaml` f
 |---|---|---|---|
 | `django.gunicornWorkers` | Number of Gunicorn workers for handling requests. Rendered to the backend as `GUNICORN_WORKERS`. | `string` | `'2'` |
 | `django.secretKey` | Django secret key. | `string` | `""` |
-| `admin.url` | URL for the Django admin interface. | `string` | `""` |
+| `admin.url` | URL for the Django admin interface. | `string` | `"/admin"` |
 | `admin.admins` | A list of admins. | `string` | `""` |
 | `admin.createSuperUser` | Whether to create an admin user for the backend. | `boolean` | `false` |
 | `django.adminUrl` | Deprecated alias for `admin.url`. | `string` | `""` |

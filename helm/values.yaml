@@ -139,6 +139,7 @@ ingress:
   annotations: {}
 
 admin:
+  # Defaults to /admin. Set this to a different path to hide the admin endpoint.
   url:
   admins:
   createSuperUser: false
