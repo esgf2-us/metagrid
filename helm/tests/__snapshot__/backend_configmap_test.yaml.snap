@@ -39,6 +39,7 @@ should create a default configmap:
       METAGRID_GLOBUS_NODES: '["esgf-node.ornl.gov","eagle.alcf.anl.gov","esgf-data.nersc.gov"]'
       METAGRID_GLOBUS_PUBLIC_INDEX_ENDPOINT_ID: a8ef4320-9e5a-4793-837b-c45161ca1845
       METAGRID_SEARCH_URL: https://esgf-node.ornl.gov/esgf-1-5-bridge
+      METAGRID_STAC_URL: https://discovery.west.esgf.io
       METAGRID_WGET_MAX_DIR_LENGTH: "50"
       METAGRID_WGET_SCRIPT_FILE_DEFAULT_LIMIT: "9999"
       METAGRID_WGET_SCRIPT_FILE_MAX_LIMIT: "100000"

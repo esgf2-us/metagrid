@@ -20,6 +20,8 @@ should have a deployment:
           app.kubernetes.io/name: metagrid
       template:
         metadata:
+          annotations:
+            checksum/projects-config: a6c07ece71426bdf447541d3ea91550bca40b371f8c941ef51664187269be33b
           labels:
             app.kubernetes.io/component: frontend
             app.kubernetes.io/instance: metagrid
