@@ -138,6 +138,21 @@ ingress:
   labels: {}
   annotations: {}
 
+admin:
+  url:
+  admins:
+  createSuperUser: false
+  ingress:
+    enabled: false
+    pathType: Prefix
+    tls:
+      enabled: false
+      secretName:
+    hosts: []
+    className: ""
+    labels: {}
+    annotations: {}
+
 # External node status url, used when `nodeStatusBackend.enabled` is false.
 nodeStatusUrl:
 
@@ -196,10 +211,13 @@ hotjar:
 googleAnalyticsTrackingId:
 
 django:
-  gunicornWorkers: '2'
+  gunicornWorkers: "2"
   secretKey:
+  # Deprecated: use admin.url instead.
   adminUrl:
+  # Deprecated: use admin.admins instead.
   admins:
+  # Deprecated: use admin.createSuperUser instead.
   createSuperUser: false
   # should be fully qualified uri postgresql://<user>:<password>@<host>:<port>/<dbname>
   databaseUri:
@@ -225,7 +243,6 @@ django:
   #   ]
   config:
   secret:
-
 
 frontend:
   replicaCount: 1

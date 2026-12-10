@@ -109,6 +109,14 @@ This document describes the configurable values available in the `values.yaml` f
 | `ingress.className` | Set the ingress class name if required. | `string` | `""` |
 | `ingress.labels` | Custom labels for ingress resources. | `object` | `{}` |
 | `ingress.annotations` | Custom annotations for ingress resources. | `object` | `{}` |
+| `admin.ingress.enabled` | Enable a separate ingress for the Django admin backend. | `boolean` | `false` |
+| `admin.ingress.hosts` | Hostnames for the Django admin ingress. | `array` | `[]` |
+| `admin.ingress.pathType` | Path type for the Django admin ingress. | `string` | `"Prefix"` |
+| `admin.ingress.tls.enabled` | Enable TLS for the Django admin ingress. | `boolean` | `false` |
+| `admin.ingress.tls.secretName` | TLS secret for the Django admin ingress. | `string` | `""` |
+| `admin.ingress.className` | Ingress class for the Django admin ingress. | `string` | `""` |
+| `admin.ingress.labels` | Custom labels for the Django admin ingress. | `object` | `{}` |
+| `admin.ingress.annotations` | Custom annotations for the Django admin ingress. | `object` | `{}` |
 
 ---
 
@@ -156,9 +164,12 @@ This document describes the configurable values available in the `values.yaml` f
 |---|---|---|---|
 | `django.gunicornWorkers` | Number of Gunicorn workers for handling requests. Rendered to the backend as `GUNICORN_WORKERS`. | `string` | `'2'` |
 | `django.secretKey` | Django secret key. | `string` | `""` |
-| `django.adminUrl` | URL for the Django admin interface. | `string` | `""` |
-| `django.admins` | A list of admins. | `string` | `""` |
-| `django.createSuperUser` | Whether to create an admin user for the backend. | `boolean` | `false` |
+| `admin.url` | URL for the Django admin interface. | `string` | `""` |
+| `admin.admins` | A list of admins. | `string` | `""` |
+| `admin.createSuperUser` | Whether to create an admin user for the backend. | `boolean` | `false` |
+| `django.adminUrl` | Deprecated alias for `admin.url`. | `string` | `""` |
+| `django.admins` | Deprecated alias for `admin.admins`. | `string` | `""` |
+| `django.createSuperUser` | Deprecated alias for `admin.createSuperUser`. | `boolean` | `false` |
 | `django.databaseUri` | Optional database URI for self-managed database, e.g. `postgresql://<user>:<password>@<host>:<port>/<dbname>`. See [django-environ docs](https://django-environ.readthedocs.io/en/latest/types.html#term-PostgreSQL). | `string` | `""` |
 | `django.migrateJob.enabled` | Whether to enable the database migration job. | `boolean` | `true` |
 | `django.migrateJob.backoffLimit` | Maximum number of retries for the migration job. | `integer` | `4` |
