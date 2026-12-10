@@ -147,6 +147,8 @@ admin:
   # The username is used as Django's email address.
   username:
   password:
+  alerts:
+    recipients: []
   ingress:
     enabled: false
     pathType: Prefix
@@ -220,7 +222,7 @@ django:
   secretKey:
   # Deprecated: use admin.url instead.
   adminUrl:
-  # Deprecated: use admin.admins instead.
+  # Deprecated: use admin.alerts.recipients instead.
   admins:
   # Deprecated: use admin.createSuperUser instead.
   createSuperUser: false

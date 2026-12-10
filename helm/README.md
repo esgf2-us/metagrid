@@ -165,13 +165,14 @@ This document describes the configurable values available in the `values.yaml` f
 | `django.gunicornWorkers` | Number of Gunicorn workers for handling requests. Rendered to the backend as `GUNICORN_WORKERS`. | `string` | `'2'` |
 | `django.secretKey` | Django secret key. | `string` | `""` |
 | `admin.url` | URL for the Django admin interface. | `string` | `"/admin"` |
-| `admin.admins` | A list of admins. | `string` | `""` |
+| `admin.alerts.recipients` | Contacts that receive Django alert emails. | `array` | `[]` |
 | `admin.create` | Whether to create an admin user for the backend. | `boolean` | `false` |
 | `admin.createSuperUser` | Deprecated alias for `admin.create`. | `boolean` | `false` |
 | `admin.username` | Email address for the superuser account. | `string` | `""` |
 | `admin.password` | Password for the superuser account. | `string` | `""` |
 | `django.adminUrl` | Deprecated alias for `admin.url`. | `string` | `""` |
-| `django.admins` | Deprecated alias for `admin.admins`. | `string` | `""` |
+| `admin.admins` | Deprecated alias for `admin.alerts.recipients`. | `string` | `""` |
+| `django.admins` | Deprecated alias for `admin.alerts.recipients`. | `string` | `""` |
 | `django.createSuperUser` | Deprecated alias for `admin.create`. | `boolean` | `false` |
 | `django.databaseUri` | Optional database URI for self-managed database, e.g. `postgresql://<user>:<password>@<host>:<port>/<dbname>`. See [django-environ docs](https://django-environ.readthedocs.io/en/latest/types.html#term-PostgreSQL). | `string` | `""` |
 | `django.migrateJob.enabled` | Whether to enable the database migration job. | `boolean` | `true` |
