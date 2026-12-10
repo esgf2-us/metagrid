@@ -1,5 +1,8 @@
 {{- $admin := .Values.admin | default dict -}}
 {{- $adminIngressConfig := $admin.ingress | default dict -}}
+{{- if and $adminIngressConfig.enabled (not $adminIngressConfig.hosts) -}}
+{{- fail "admin.ingress.hosts must be set when admin.ingress.enabled is true" -}}
+{{- end -}}
 {{- if $adminIngressConfig.enabled -}}
 apiVersion: networking.k8s.io/v1
 kind: Ingress

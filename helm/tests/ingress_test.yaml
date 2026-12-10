@@ -129,6 +129,15 @@ tests:
       - equal:
           path: spec.rules[0].http.paths[0].backend.service.port.number
           value: 5000
+  - it: should require admin ingress hosts when enabled
+    template: templates/admin-ingress.yaml
+    set:
+      admin:
+        ingress:
+          enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "admin.ingress.hosts must be set when admin.ingress.enabled is true"
   - it: should allow admin ingress hosts in the backend
     template: templates/backend/deployment.yaml
     set:

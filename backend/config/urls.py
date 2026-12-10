@@ -65,7 +65,7 @@ class KeycloakLogin(SocialLoginView):
 
 
 urlpatterns = [
-    path(settings.ADMIN_URL, admin.site.urls),
+    path(f"{settings.ADMIN_URL.strip('/')}/", admin.site.urls),
     path("api/v1/", include(router.urls)),
     # the 'api-root' from django rest-frameworks default router
     # http://www.django-rest-framework.org/api-guide/routers/#defaultrouter
