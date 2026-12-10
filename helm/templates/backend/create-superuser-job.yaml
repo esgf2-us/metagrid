@@ -1,5 +1,5 @@
 {{- $admin := .Values.admin | default dict -}}
-{{- if or .Values.django.createSuperUser $admin.createSuperUser }}
+{{- if or .Values.django.createSuperUser $admin.create $admin.createSuperUser }}
 apiVersion: batch/v1
 kind: Job
 metadata:

@@ -142,7 +142,12 @@ admin:
   # Defaults to /admin. Set this to a different path to hide the admin endpoint.
   url:
   admins:
-  createSuperUser: false
+  create: false
+  # Deprecated: use admin.create instead.
+  createSuperUser:
+  # The username is used as Django's email address.
+  username:
+  password:
   ingress:
     enabled: false
     pathType: Prefix

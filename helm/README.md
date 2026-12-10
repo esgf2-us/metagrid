@@ -166,10 +166,13 @@ This document describes the configurable values available in the `values.yaml` f
 | `django.secretKey` | Django secret key. | `string` | `""` |
 | `admin.url` | URL for the Django admin interface. | `string` | `"/admin"` |
 | `admin.admins` | A list of admins. | `string` | `""` |
-| `admin.createSuperUser` | Whether to create an admin user for the backend. | `boolean` | `false` |
+| `admin.create` | Whether to create an admin user for the backend. | `boolean` | `false` |
+| `admin.createSuperUser` | Deprecated alias for `admin.create`. | `boolean` | `false` |
+| `admin.username` | Email address for the superuser account. | `string` | `""` |
+| `admin.password` | Password for the superuser account. | `string` | `""` |
 | `django.adminUrl` | Deprecated alias for `admin.url`. | `string` | `""` |
 | `django.admins` | Deprecated alias for `admin.admins`. | `string` | `""` |
-| `django.createSuperUser` | Deprecated alias for `admin.createSuperUser`. | `boolean` | `false` |
+| `django.createSuperUser` | Deprecated alias for `admin.create`. | `boolean` | `false` |
 | `django.databaseUri` | Optional database URI for self-managed database, e.g. `postgresql://<user>:<password>@<host>:<port>/<dbname>`. See [django-environ docs](https://django-environ.readthedocs.io/en/latest/types.html#term-PostgreSQL). | `string` | `""` |
 | `django.migrateJob.enabled` | Whether to enable the database migration job. | `boolean` | `true` |
 | `django.migrateJob.backoffLimit` | Maximum number of retries for the migration job. | `integer` | `4` |
