@@ -157,6 +157,17 @@ tests:
           content:
             name: DJANGO_ALLOWED_HOSTS
             value: '["localhost","$(THIS_POD_IP)","admin.metagrid.io"]'
+  - it: should trust admin ingress origins for CSRF
+    template: templates/backend/configmap.yaml
+    set:
+      admin:
+        ingress:
+          hosts:
+            - admin.metagrid.io
+    asserts:
+      - equal:
+          path: data.DJANGO_CSRF_TRUSTED_ORIGINS
+          value: '["http://localhost:8080","http://admin.metagrid.io","https://admin.metagrid.io"]'
   - it: should support the admin ingress values under admin
     template: templates/admin-ingress.yaml
     set:

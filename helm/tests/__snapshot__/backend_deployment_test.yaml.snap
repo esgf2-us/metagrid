@@ -21,7 +21,7 @@ should have a deployment:
       template:
         metadata:
           annotations:
-            checksum/config: 619ea40c1c3fcf2314cf6c99420ff0a7574f74d615662503472084824bcc6160
+            checksum/config: 96c5eb0b80fd96533444e53a169556a9ef398c68f5c6a70c427737c325c18b79
           labels:
             app.kubernetes.io/component: backend
             app.kubernetes.io/instance: metagrid
