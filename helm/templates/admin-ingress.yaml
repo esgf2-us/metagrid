@@ -1,5 +1,7 @@
 {{- $admin := .Values.admin | default dict -}}
 {{- $adminIngressConfig := $admin.ingress | default dict -}}
+{{- $adminURL := default .Values.django.adminUrl $admin.url -}}
+{{- $adminPath := trimSuffix "/" (trimPrefix "/" $adminURL) -}}
 {{- if and $adminIngressConfig.enabled (not $adminIngressConfig.hosts) -}}
 {{- fail "admin.ingress.hosts must be set when admin.ingress.enabled is true" -}}
 {{- end -}}
@@ -35,7 +37,15 @@ spec:
   - host: {{ . | quote }}
     http:
       paths:
-      - path: /
+      - path: /{{ $adminPath }}
+        pathType: {{ $adminIngressConfig.pathType }}
+        backend:
+          service:
+            name: {{ $prefix }}-backend
+            port:
+              number: {{ $.Values.backend.service.port }}
+      # Django serves the admin CSS and JavaScript under /static/.
+      - path: /static
         pathType: {{ $adminIngressConfig.pathType }}
         backend:
           service:
