@@ -118,6 +118,18 @@ This document describes the configurable values available in the `values.yaml` f
 | `admin.ingress.labels` | Custom labels for the Django admin ingress. | `object` | `{}` |
 | `admin.ingress.annotations` | Custom annotations for the Django admin ingress. | `object` | `{}` |
 
+### Accessing Django Admin with port-forwarding
+
+The admin ingress is disabled by default. You can access the backend directly
+without exposing a public admin host by forwarding the backend service:
+
+```shell
+kubectl -n <namespace> port-forward svc/<release-name>-backend 8080:5000
+```
+
+Then open <http://localhost:8080/admin/> in a browser. Keep the
+`kubectl port-forward` command running while using the interface.
+
 ---
 
 ## Wget
