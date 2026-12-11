@@ -83,6 +83,7 @@ projectsConfig:
           - institution_id
           - source_id
           - source_type
+          - version_realization
         Classifications:
           - domain
           - domain_id
