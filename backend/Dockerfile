@@ -24,10 +24,15 @@ RUN pip3 install --no-cache-dir -r /requirements/local.txt
 
 COPY . /app
 
+WORKDIR /app
+
 RUN mkdir -p /app/staticfiles/.well-known \
     && cyclonedx-py requirements requirements/base.txt --output-format json --output-file /app/staticfiles/.well-known/bom
+RUN METAGRID_SEARCH_URL=https://example.invalid \
+    METAGRID_SOCIAL_AUTH_GLOBUS_KEY=build \
+    METAGRID_SOCIAL_AUTH_GLOBUS_SECRET=build \
+    python manage.py collectstatic --noinput
 
-WORKDIR /app
 USER django
 EXPOSE 5000
 CMD ["/usr/local/bin/gunicorn", "-c", "gunicorn_conf.py", "config.wsgi", "--chdir=/app"]

@@ -4,6 +4,7 @@ templates:
   - templates/backend/secret.yaml
   - templates/backend/deployment.yaml
   - templates/ingress.yaml
+  - templates/admin-ingress.yaml
 release:
   name: metagrid
   namespace: production
@@ -92,5 +93,94 @@ tests:
     asserts:
       - template: templates/ingress.yaml
         equal:
+          path: spec.rules[0].http.paths[0].pathType
+          value: ImplementationSpecific
+  - it: should create a separate admin ingress
+    template: templates/admin-ingress.yaml
+    set:
+      admin:
+        ingress:
+          enabled: true
+          hosts:
+            - admin.metagrid.io
+          className: traefik
+          tls:
+            enabled: true
+            secretName: admin-tls-cert
+    asserts:
+      - equal:
+          path: metadata.name
+          value: metagrid-admin
+      - equal:
+          path: spec.ingressClassName
+          value: traefik
+      - equal:
+          path: spec.tls[0].hosts[0]
+          value: admin.metagrid.io
+      - equal:
+          path: spec.tls[0].secretName
+          value: admin-tls-cert
+      - equal:
+          path: spec.rules[0].host
+          value: admin.metagrid.io
+      - equal:
+          path: spec.rules[0].http.paths[0].path
+          value: /admin
+      - equal:
+          path: spec.rules[0].http.paths[1].path
+          value: /static
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service.name
+          value: metagrid-backend
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service.port.number
+          value: 5000
+  - it: should require admin ingress hosts when enabled
+    template: templates/admin-ingress.yaml
+    set:
+      admin:
+        ingress:
+          enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "admin.ingress.hosts must be set when admin.ingress.enabled is true"
+  - it: should allow admin ingress hosts in the backend
+    template: templates/backend/deployment.yaml
+    set:
+      admin:
+        ingress:
+          hosts:
+            - admin.metagrid.io
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DJANGO_ALLOWED_HOSTS
+            value: '["localhost","$(THIS_POD_IP)","admin.metagrid.io"]'
+  - it: should trust admin ingress origins for CSRF
+    template: templates/backend/configmap.yaml
+    set:
+      admin:
+        ingress:
+          hosts:
+            - admin.metagrid.io
+    asserts:
+      - equal:
+          path: data.DJANGO_CSRF_TRUSTED_ORIGINS
+          value: '["http://localhost:8080","http://admin.metagrid.io","https://admin.metagrid.io"]'
+  - it: should support the admin ingress values under admin
+    template: templates/admin-ingress.yaml
+    set:
+      admin:
+        ingress:
+          enabled: true
+          hosts:
+            - management.metagrid.io
+          pathType: ImplementationSpecific
+    asserts:
+      - equal:
+          path: spec.rules[0].host
+          value: management.metagrid.io
+      - equal:
           path: spec.rules[0].http.paths[0].pathType
           value: ImplementationSpecific

@@ -18,3 +18,11 @@ tests:
         createSuperUser: true
     asserts:
       - matchSnapshot: {}
+  - it: should create a job with admin.create
+    template: templates/backend/create-superuser-job.yaml
+    set:
+      admin:
+        create: true
+    asserts:
+      - isKind:
+          of: Job
