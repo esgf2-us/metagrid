@@ -55,6 +55,8 @@ router.register(r"projects", ProjectsViewSet)
 router.register(r"carts/datasets", CartViewSet)
 router.register(r"carts/searches", SearchViewSet)
 
+admin_path = settings.ADMIN_URL.strip("/")
+
 
 class KeycloakLogin(SocialLoginView):
     """Keycloak social authentication view for dj-rest-auth
@@ -65,7 +67,11 @@ class KeycloakLogin(SocialLoginView):
 
 
 urlpatterns = [
-    path(f"{settings.ADMIN_URL.strip('/')}/", admin.site.urls),
+    path(
+        admin_path,
+        RedirectView.as_view(url=f"/{admin_path}/", permanent=False),
+    ),
+    path(f"{admin_path}/", admin.site.urls),
     path("api/v1/", include(router.urls)),
     # the 'api-root' from django rest-frameworks default router
     # http://www.django-rest-framework.org/api-guide/routers/#defaultrouter
