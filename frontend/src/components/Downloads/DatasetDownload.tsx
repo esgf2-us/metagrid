@@ -877,7 +877,7 @@ const DatasetDownloadForm: React.FC<React.PropsWithChildren<DatasetDownloadFormP
         });
 
         if (updatedEndpoint) {
-          setChosenGlobusEndpoint({ ...updatedEndpoint, path } as GlobusEndpoint);
+          setChosenGlobusEndpoint({ ...updatedEndpoint, path });
         } else {
           setChosenGlobusEndpoint({
             canonical_name: '',
@@ -889,7 +889,7 @@ const DatasetDownloadForm: React.FC<React.PropsWithChildren<DatasetDownloadFormP
             owner_string: '',
             path,
             subscription_id: '',
-          } as GlobusEndpoint);
+          });
         }
 
         setLoadingPage(false);

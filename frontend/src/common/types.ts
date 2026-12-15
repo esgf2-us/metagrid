@@ -3,11 +3,11 @@ export type CSSinJS = {
 };
 
 export enum AppPage {
-  'Main',
-  'Cart',
-  'SavedSearches',
-  'NodeStatus',
-  'Unknown',
+  Main,
+  Cart,
+  SavedSearches,
+  NodeStatus,
+  Unknown,
 }
 
 export type FrontendConfig = {
