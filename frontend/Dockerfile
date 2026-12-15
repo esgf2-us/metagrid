@@ -26,7 +26,7 @@ RUN pnpm build
 CMD [ "pnpm", "start" ]
 
 # Build production environment
-FROM nginxinc/nginx-unprivileged:stable AS prod
+FROM nginx/nginx-unprivileged:stable AS prod
 COPY --from=build /app/build /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
