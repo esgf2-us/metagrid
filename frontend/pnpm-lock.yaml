@@ -84,8 +84,8 @@ importers:
         specifier: 10.1.0
         version: 10.1.0(@types/react@18.2.0)(react@18.2.0)(supports-color@7.2.0)
       react-router:
-        specifier: 7.14.1
-        version: 7.14.1(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+        specifier: 7.18.5
+        version: 7.18.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       setimmediate:
         specifier: 1.0.5
         version: 1.0.5
@@ -3070,8 +3070,8 @@ packages:
     resolution: {integrity: sha512-z6F7K9bV85EfseRCp2bzrpyQ0Gkw1uLoCel9XBVWPg/TjRj94SkJzUTGfOa4bs7iJvBWtQG0Wq7wnI0syw3EBQ==}
     engines: {node: '>=0.10.0'}
 
-  react-router@7.14.1:
-    resolution: {integrity: sha512-5BCvFskyAAVumqhEKh/iPhLOIkfxcEUz8WqFIARCkMg8hZZzDYX9CtwxXA0e+qT8zAxmMC0x3Ckb9iMONwc5jg==}
+  react-router@7.18.5:
+    resolution: {integrity: sha512-dTgvcXDOrLPrlLHrcZAqWveiK1hMSqN+rGAJzegP8HtmNkfRxOoshGWBNX3ZJ0cZjOHkRdlUJtaIhZMLLyGyPw==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       react: '>=18'
@@ -6953,7 +6953,7 @@ snapshots:
 
   react-refresh@0.17.0: {}
 
-  react-router@7.14.1(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
+  react-router@7.18.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       cookie: 1.1.1
       react: 18.2.0
