@@ -16,7 +16,7 @@ type Props = { children: React.ReactNode };
 
 export const GlobusAuthProvider: React.FC<Props> = ({ children }) => {
   const { data: userAuth, run: runFetchGlobusAuth } = useAsync({
-    deferFn: fetchGlobusAuth as unknown as DeferFn<RawUserAuth>,
+    deferFn: fetchGlobusAuth,
   });
 
   useEffect(() => {

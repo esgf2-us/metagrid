@@ -343,7 +343,7 @@ export const getUrlFromSearch = (search: ActiveSearchQuery): string => {
     const facetsToStringify: { [x: string]: string[] | string } = { ...newSearch.activeFacets };
     Object.keys(newSearch.activeFacets).forEach((key) => {
       if (newSearch.activeFacets[key].length === 1) {
-        facetsToStringify[key] = newSearch.activeFacets[key][0] as unknown as string;
+        [facetsToStringify[key]] = newSearch.activeFacets[key];
       }
     });
     params.set('activeFacets', JSON.stringify(facetsToStringify));

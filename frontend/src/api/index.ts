@@ -138,7 +138,7 @@ export function memoizeAsync<TArgs extends unknown[], TReturn>(
   keyGenerator?: (...args: TArgs) => string,
 ): (...args: TArgs) => Promise<TReturn> {
   const cache = new Map<string, MemoizedEntry<TReturn>>();
-  memoizationCaches.push(cache as Map<string, MemoizedEntry<unknown>>);
+  memoizationCaches.push(cache);
 
   return async (...args: TArgs): Promise<TReturn> => {
     // Generate cache key
@@ -1376,7 +1376,7 @@ export const fetchSearchResults = async (
 
       // Return only the requested page slice
       const slicedResults = sliceBatchForPage(resultsJson);
-      return slicedResults as SearchResults;
+      return slicedResults;
     })
     .catch((error: ResponseError) => {
       if (error.cause === 422) {
@@ -1632,7 +1632,7 @@ export const loadSessionValue = async <T>(key: string): Promise<T | null> => {
         if ((value as unknown) === 'None') {
           return null;
         }
-        return value as T;
+        return value;
       }
       return null;
     })

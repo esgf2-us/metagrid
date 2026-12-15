@@ -812,8 +812,8 @@ const Search: React.FC<React.PropsWithChildren<Props>> = ({ onUpdateCart }) => {
     } else if (type === 'facet') {
       const prevActiveFacets = activeSearchQuery.activeFacets;
 
-      const facet = removedTag[0] as unknown as string;
-      const facetOption = removedTag[1] as unknown as string;
+      const facet = removedTag[0];
+      const facetOption = removedTag[1];
       const updateFacet = {
         [facet]: prevActiveFacets[facet].filter((item) => item !== facetOption),
       };

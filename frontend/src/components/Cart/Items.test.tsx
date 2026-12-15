@@ -117,11 +117,9 @@ describe('test the cart items component', () => {
     expect(firstCheckBox).toBeTruthy();
     await userEvent.click(firstCheckBox);
 
-    const downloadBtn = (
-      await within(firstRow).findAllByRole('button', {
-        name: 'download',
-      }),
-    )[0];
+    const downloadBtn = (await within(firstRow).findAllByRole('button', {
+      name: 'download',
+    }))[0];
     await userEvent.click(downloadBtn);
 
     expect(

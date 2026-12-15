@@ -50,11 +50,9 @@ describe('test main table UI', () => {
   it('renders component without node status (showing only the node value with database icon)', async () => {
     mockConfig.STATUS_URL = null;
     customRender(<Table {...defaultProps} />);
-    const databaseIcon = (
-      await screen.findAllByRole('img', {
-        name: 'database',
-      }),
-    )[0];
+    const databaseIcon = (await screen.findAllByRole('img', {
+      name: 'database',
+    }))[0];
     expect(databaseIcon).toBeTruthy();
   });
 

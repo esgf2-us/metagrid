@@ -399,7 +399,7 @@ const FacetsForm: React.FC = () => {
           ...activeSearchQuery.activeFacets,
           data_node: [],
         },
-      } as ActiveSearchQuery);
+      });
       setActiveDropdownValue(['data_node', []]);
     }
   };
@@ -810,8 +810,8 @@ const FacetsForm: React.FC = () => {
                         data-testid="version-type-form-select"
                         size="small"
                         options={[
-                          { value: 'latest' as ResultType, label: 'Latest' },
-                          { value: 'all' as ResultType, label: 'All' },
+                          { value: 'latest', label: 'Latest' },
+                          { value: 'all', label: 'All' },
                         ]}
                       />
                     </Form.Item>
@@ -831,15 +831,15 @@ const FacetsForm: React.FC = () => {
                         size="small"
                         options={[
                           {
-                            value: 'all' as ResultType,
+                            value: 'all',
                             label: 'Originals and Replicas',
                           },
                           {
-                            value: 'originals only' as ResultType,
+                            value: 'originals only',
                             label: 'Originals Only',
                           },
                           {
-                            value: 'replicas only' as ResultType,
+                            value: 'replicas only',
                             label: 'Replicas Only',
                           },
                         ]}
