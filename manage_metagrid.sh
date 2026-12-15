@@ -11,6 +11,52 @@ fi
 
 echo "Using container runtime: $CONTAINER_CMD"
 
+# Function to check if required dependencies are installed
+function checkDependency() {
+    local cmd=$1
+    local name=$2
+    local install_url=$3
+
+    if ! command -v "$cmd" &> /dev/null; then
+        echo "X $name is not installed."
+        echo "   Install: $install_url"
+        return 1
+    else
+        echo "✓ $name is installed"
+        return 0
+    fi
+}
+
+# Function to check all minikube dependencies
+function checkMinikubeDependencies() {
+    echo "Checking minikube dependencies..."
+    echo ""
+
+    local all_ok=true
+
+    checkDependency "minikube" "Minikube" "https://minikube.sigs.k8s.io/docs/start/" || all_ok=false
+    checkDependency "kubectl" "kubectl" "https://kubernetes.io/docs/tasks/tools/" || all_ok=false
+    checkDependency "helm" "Helm" "https://helm.sh/docs/intro/install/" || all_ok=false
+
+    echo ""
+
+    if [ "$all_ok" = false ]; then
+        echo "X Missing required dependencies. Please install them before proceeding."
+        return 1
+    fi
+
+    # Check if minikube is running
+    if minikube status &> /dev/null; then
+        echo "✓ Minikube cluster is running"
+    else
+        echo "⚠ Minikube cluster is not running (will be started during deployment)"
+    fi
+
+    echo ""
+    echo "All dependencies are satisfied!"
+    return 0
+}
+
 # Constants
 LOCAL_COMPOSE="-f docker-compose.yml"
 PROD_COMPOSE="-f docker-compose.yml -f docker-compose.prod.yml"
@@ -339,6 +385,226 @@ function updateVersion() {
     fi
 }
 
+function testMinikubeDeployment() {
+    clear
+    echo "=========================================="
+    echo " Minikube Helm Chart Test Deployment"
+    echo "=========================================="
+    echo ""
+
+    # Check dependencies first
+    if ! checkMinikubeDependencies; then
+        return 1
+    fi
+
+    echo ""
+    echo "This will:"
+    echo "1. Build frontend and backend containers locally"
+    echo "2. Start/ensure minikube cluster is running"
+    echo "3. Load images into minikube"
+    echo "4. Deploy Metagrid using Helm chart"
+    echo "5. Wait for pods to be ready"
+    echo ""
+    read -p "Continue? (y/N): " confirm
+    if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
+        echo "Cancelled."
+        return 0
+    fi
+
+    # Step 1: Build containers
+    echo ""
+    echo "=========================================="
+    echo "Step 1: Building containers..."
+    echo "=========================================="
+
+    # Detect current branch for tagging
+    CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "main")
+    IMAGE_TAG="local-test-$(date +%s)"
+
+    echo "Building with tag: $IMAGE_TAG"
+    echo ""
+
+    # Build frontend
+    echo "Building frontend..."
+    if ! $CONTAINER_CMD build -t metagrid-frontend:$IMAGE_TAG frontend/; then
+        echo "Frontend build failed!"
+        return 1
+    fi
+    echo "Frontend built"
+
+    # Build backend
+    echo "Building backend..."
+    if ! $CONTAINER_CMD build -t metagrid-backend:$IMAGE_TAG backend/; then
+        echo "Backend build failed!"
+        return 1
+    fi
+    echo "Backend built"
+
+    # Step 2: Start/check minikube
+    echo ""
+    echo "=========================================="
+    echo "Step 2: Starting minikube cluster..."
+    echo "=========================================="
+
+    if minikube status &> /dev/null; then
+        echo "Minikube is already running"
+    else
+        echo "Starting minikube..."
+        if ! minikube start; then
+            echo "Failed to start minikube!"
+            return 1
+        fi
+        echo "Minikube started"
+    fi
+
+    # Step 3: Load images into minikube
+    echo ""
+    echo "=========================================="
+    echo "Step 3: Loading images into minikube..."
+    echo "=========================================="
+
+    echo "Loading frontend image..."
+    if ! minikube image load metagrid-frontend:$IMAGE_TAG; then
+        echo "Failed to load frontend image!"
+        return 1
+    fi
+    echo "Frontend image loaded"
+
+    echo "Loading backend image..."
+    if ! minikube image load metagrid-backend:$IMAGE_TAG; then
+        echo "Failed to load backend image!"
+        return 1
+    fi
+    echo "Backend image loaded"
+
+    # Step 4: Deploy with Helm
+    echo ""
+    echo "=========================================="
+    echo "Step 4: Deploying with Helm..."
+    echo "=========================================="
+
+    RELEASE_NAME="metagrid-test"
+    NAMESPACE="default"
+
+    # Uninstall previous test if exists
+    if helm list -n $NAMESPACE | grep -q $RELEASE_NAME; then
+        echo "Removing previous test deployment..."
+        helm uninstall $RELEASE_NAME -n $NAMESPACE
+        sleep 5
+    fi
+
+    echo "Installing Helm chart..."
+    if ! helm install $RELEASE_NAME helm/ \
+        --set frontend.image.repository=metagrid-frontend \
+        --set frontend.image.tag=$IMAGE_TAG \
+        --set frontend.image.pullPolicy=Never \
+        --set backend.image.repository=metagrid-backend \
+        --set backend.image.tag=$IMAGE_TAG \
+        --set backend.image.pullPolicy=Never \
+        --set wget.globusClientID="test-client-id" \
+        --set wget.globusClientSecret="test-client-secret" \
+        --set auth.globus.key="test-key" \
+        --set auth.globus.secret="test-secret" \
+        --namespace $NAMESPACE \
+        --wait \
+        --timeout 5m; then
+        echo "Helm install failed!"
+        echo ""
+        echo "Checking pod status:"
+        kubectl get pods -n $NAMESPACE
+        echo ""
+        echo "To debug, run:"
+        echo "  kubectl get pods -n $NAMESPACE"
+        echo "  kubectl describe pod <pod-name> -n $NAMESPACE"
+        echo "  kubectl logs <pod-name> -n $NAMESPACE"
+        return 1
+    fi
+
+    # Step 5: Verify deployment
+    echo ""
+    echo "=========================================="
+    echo "Step 5: Verifying deployment..."
+    echo "=========================================="
+
+    echo "Pod status:"
+    kubectl get pods -n $NAMESPACE
+
+    echo ""
+    echo "Service status:"
+    kubectl get services -n $NAMESPACE
+
+    echo ""
+    echo "=========================================="
+    echo " Deployment successful!"
+    echo "=========================================="
+    echo ""
+    echo "Opening the application in your browser..."
+    echo "(This will create a tunnel and keep running until you close it)"
+    echo ""
+
+    # Automatically open the service
+    minikube service $RELEASE_NAME-frontend -n $NAMESPACE
+}
+
+function cleanupMinikubeDeployment() {
+    clear
+    echo "=========================================="
+    echo " Minikube Deployment Cleanup"
+    echo "=========================================="
+    echo ""
+
+    # Check if minikube is running
+    if ! minikube status &> /dev/null; then
+        echo "Minikube is not running. Nothing to clean up."
+        return 0
+    fi
+
+    RELEASE_NAME="metagrid-test"
+    NAMESPACE="default"
+
+    # Check if the helm release exists
+    if ! helm list -n $NAMESPACE | grep -q $RELEASE_NAME; then
+        echo "No test deployment found (helm release '$RELEASE_NAME' not installed)."
+    else
+        echo "Found helm release: $RELEASE_NAME"
+        read -p "Uninstall the test deployment? (y/N): " confirm_uninstall
+        if [[ "$confirm_uninstall" =~ ^[Yy]$ ]]; then
+            echo "Uninstalling helm release..."
+            helm uninstall $RELEASE_NAME -n $NAMESPACE
+            echo "Deployment uninstalled"
+        fi
+    fi
+
+    echo ""
+    echo "Checking for test images in minikube..."
+
+    # List test images
+    TEST_IMAGES=$(minikube image ls 2>/dev/null | grep "local-test" || true)
+
+    if [ -z "$TEST_IMAGES" ]; then
+        echo "No test images found."
+    else
+        echo "Found test images:"
+        echo "$TEST_IMAGES"
+        echo ""
+        read -p "Remove all test images? (y/N): " confirm_images
+        if [[ "$confirm_images" =~ ^[Yy]$ ]]; then
+            echo "Removing test images..."
+            # Remove each test image
+            echo "$TEST_IMAGES" | while read -r image; do
+                if [ -n "$image" ]; then
+                    echo "Removing: $image"
+                    minikube image rm "$image" 2>/dev/null || true
+                fi
+            done
+            echo "Test images removed"
+        fi
+    fi
+
+    echo ""
+    echo "Cleanup complete!"
+}
+
 # Main Menu
 function mainMenu() {
     clear
@@ -395,7 +661,9 @@ function devActionsMenu() {
     echo "7 Install Packages for Local Dev"
     echo "8 Configure Production"
     echo "9 Update Version"
-    echo "10 Back to Main Menu"
+    echo "10 Test Helm Deployment (Minikube)"
+    echo "11 Cleanup Minikube Test Deployment"
+    echo "12 Back to Main Menu"
     read option
     if [ -z $option ]; then
         clear
@@ -430,12 +698,18 @@ function devActionsMenu() {
             updateVersion
             return 0
         elif [ "$option" = "10" ]; then
+            testMinikubeDeployment
+            return 0
+        elif [ "$option" = "11" ]; then
+            cleanupMinikubeDeployment
+            return 0
+        elif [ "$option" = "12" ]; then
             clear
             mainMenu
         else
             clear
             echo "You entered: $option"
-            echo "Please enter a number from 1 to 10"
+            echo "Please enter a number from 1 to 12"
             devActionsMenu
         fi
     fi
