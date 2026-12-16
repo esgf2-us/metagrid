@@ -39,6 +39,9 @@ spec:
           {{- toYaml .Values.frontend.securityContext | nindent 12 }}
         image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag | default .Chart.AppVersion }}"
         imagePullPolicy: {{ .Values.frontend.image.pullPolicy }}
+        env:
+        - name: BACKEND_SERVICE
+          value: "{{ include "metagrid.fullname" . }}-backend:{{ .Values.backend.service.port }}"
         ports:
         - name: http
           containerPort: {{ .Values.frontend.service.port }}

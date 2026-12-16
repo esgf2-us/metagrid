@@ -64,13 +64,16 @@ curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
    ./manage_metagrid.sh
    ```
 
-2. Navigate to Developer Actions:
-   - Select option `5` (Developer Actions)
+2. Select option `3` (Start / Stop Local Development)
 
-3. Select Helm Testing:
-   - Select option `10` (Test Helm Deployment - Minikube)
+3. Select option `2` (Minikube - Kubernetes Test)
+   - Or just press Enter for Docker Compose (default)
 
-4. The script will automatically:
+4. **Toggle behavior**: 
+   - If no deployment exists → Starts deployment
+   - If deployment exists → Cleans up deployment
+
+5. The script will automatically:
    - Check that all required dependencies are installed
    - Build frontend and backend containers with a local test tag
    - Start minikube if it's not already running
@@ -87,9 +90,12 @@ The minikube deployment tests:
 - ✓ Kubernetes resource definitions (Deployments, Services, ConfigMaps, etc.)
 - ✓ Image pull policies and container configurations
 - ✓ Pod startup and readiness
-- ✓ Service networking within the cluster
+- ✓ Service networking and DNS resolution within the cluster
 - ✓ Configuration value substitution
 - ✓ Resource requests and limits
+- ✓ **Frontend-to-backend communication via Kubernetes service DNS**
+- ✓ **Nginx proxy configuration with environment variable substitution**
+- ✓ **API request routing from frontend to backend**
 
 ### Test Configuration
 
@@ -100,6 +106,7 @@ The test deployment uses the following settings:
 - **Image Tag**: `local-test-<timestamp>`
 - **Image Pull Policy**: `Never` (uses locally loaded images)
 - **Test Credentials**: Placeholder values for Globus authentication
+- **Backend Service**: Auto-configured as `metagrid-test-backend:5000` via environment variable
 
 ## Accessing the Deployed Application
 
@@ -110,7 +117,7 @@ The tunnel will remain active in your terminal - you'll see output like:
 |-----------|--------------------------|-------------|---------------------------|
 | NAMESPACE |           NAME           | TARGET PORT |            URL            |
 |-----------|--------------------------|-------------|---------------------------|
-| default   | metagrid-test-frontend   |          80 | http://127.0.0.1:54321    |
+| default   | metagrid-test-frontend   |        8080 | http://127.0.0.1:54321    |
 |-----------|--------------------------|-------------|---------------------------|
 ```
 
@@ -118,8 +125,21 @@ The tunnel will remain active in your terminal - you'll see output like:
 
 **To reopen later:**
 ```bash
-minikube service metagrid-test-frontend
+minikube service metagrid-test-frontend -n default
 ```
+
+### How Frontend-Backend Communication Works
+
+The frontend container's nginx is configured to proxy API requests to the backend service:
+- Frontend receives requests at `/api/`, `/proxy/`, `/dj-rest-auth/`, etc.
+- Nginx proxies these to the backend service using Kubernetes service DNS
+- The backend service name is automatically set via environment variable: `{{ release-name }}-backend:5000`
+
+This approach provides:
+- **Service Communication Testing**: Validates that services can discover and communicate with each other via Kubernetes DNS
+- **Network Path Validation**: Tests the full network path from frontend to backend
+- **No Impact on Production**: In production, Ingress routes these paths directly to the backend, so the nginx proxy rules are never used
+- **No Impact on Docker Compose**: Docker Compose uses the `build` stage (not `prod`), so the nginx config isn't used at all
 
 ## Debugging Failed Deployments
 
@@ -157,27 +177,40 @@ kubectl get events -n default --sort-by=.lastTimestamp
 kubectl get services -n default
 ```
 
-## Cleaning Up
+## Managing the Minikube Deployment
 
-### Automated Cleanup (Recommended)
+### Toggle Deployment (Like Docker Compose)
 
-The script includes an automated cleanup option:
+**Main Menu → Option 3 → Option 2 (Minikube)**
 
-1. Run the management script:
-   ```bash
-   ./manage_metagrid.sh
-   ```
+The behavior toggles automatically:
+- **First run**: Builds images, deploys to minikube, opens in browser
+- **Second run**: Cleans up deployment and removes test images
+- **Third run**: Deploys again (fresh start)
 
-2. Navigate to Developer Actions:
-   - Select option `5` (Developer Actions)
+This matches the Docker Compose behavior for a consistent workflow.
 
-3. Select Cleanup:
-   - Select option `11` (Cleanup Minikube Test Deployment)
+### Manual Cleanup
 
-The cleanup script will:
-- Uninstall the helm release (`metagrid-test`)
-- Find and remove old test images (tagged with `local-test-*`)
-- Ask for confirmation before removing anything
+If you need to manually clean up without toggling, use **Developer Actions → View logs/cleanup options**
+
+## Managing Minikube Cluster
+
+Advanced minikube cluster management is available in **Developer Actions (Option 5)**:
+
+### Option 10: Start Minikube Cluster
+- Starts minikube with 4GB RAM and 2 CPUs
+- Shows status and IP address
+- Safe to run if already started (shows current status)
+
+### Option 11: Stop Minikube Cluster
+- Stops the minikube cluster (keeps all data)
+- Useful to free resources when not testing
+
+### Option 12: Delete Minikube Cluster
+- **WARNING**: Completely deletes the cluster and all data
+- Requires typing "DELETE" to confirm
+- Use this to start fresh or reclaim disk space
 
 ### Manual Cleanup
 
@@ -201,9 +234,26 @@ minikube delete
 
 ## Common Issues
 
+### Service Unavailable / Backend Not Responding
+
+**Problem**: Frontend loads but shows "Service Unavailable" or API requests fail  
+**Solutions**:
+1. Check if backend pod is running: `kubectl get pods -n default`
+2. Check backend logs: `kubectl logs -l app.kubernetes.io/component=backend -n default`
+3. Verify the backend allows requests from the frontend service name:
+   ```bash
+   kubectl get pod <backend-pod-name> -n default -o jsonpath='{.spec.containers[0].env[?(@.name=="DJANGO_ALLOWED_HOSTS")].value}'
+   ```
+   Should include `127.0.0.1` and the backend service name (e.g., `metagrid-test-backend`)
+
+### Projects Not Showing
+
+**Problem**: Custom projects from projects.json don't appear in dropdown  
+**Solution**: STAC projects require `stacUrl` to be configured. The minikube test script sets this automatically, but if deploying manually, ensure you set `--set stacUrl="<your-stac-api-url>"`
+
 ### Minikube Won't Start
 
-**Problem**: `minikube start` fails
+**Problem**: `minikube start` fails  
 **Solutions**:
 - Ensure Docker/Podman is running
 - Try: `minikube delete` then `minikube start`

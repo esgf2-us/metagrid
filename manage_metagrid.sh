@@ -66,7 +66,8 @@ KEYCLOAK_PROD_OVERLAY="-f docker-compose.keycloak.prod.yml"
 LOCAL_OVERLAY="-f docker-compose-local-overlay.yml"
 PROD_OVERLAY="-f docker-compose-prod-overlay.yml"
 
-set -e
+# Note: set -e removed to prevent script from exiting on non-critical errors
+# Individual functions handle errors appropriately
 
 #Custom functions
 function startProductionService() {
@@ -155,13 +156,78 @@ function stopDockerContainers() {
 
 function toggleLocalContainers() {
     clear
-    # If frontend container is up, stop all services
-    if $CONTAINER_CMD ps -a --format '{{.Names}}' | grep "react"; then
-        stopDockerContainers
-    else
-        # Otherwise stop any remaining services and start them up again
-        startLocalService
+    echo "Start / Stop Local Development:"
+    echo "1 Docker Compose (Local Dev) - default"
+    echo "2 Minikube (Kubernetes Test)"
+    echo "3 Back to Main Menu"
+    read -r dev_choice
+
+    # Default to option 1 if no value is entered
+    if [ -z "$dev_choice" ]; then
+        dev_choice=1
     fi
+
+    case $dev_choice in
+    1)
+        # If frontend container is up, stop all services
+        if $CONTAINER_CMD ps -a --format '{{.Names}}' | grep "react"; then
+            stopDockerContainers
+        else
+            # Otherwise stop any remaining services and start them up again
+            startLocalService
+        fi
+        ;;
+    2)
+        echo ""
+        echo "Checking minikube deployment status..."
+
+        # Save current context
+        ORIGINAL_CONTEXT=$(kubectl config current-context 2>/dev/null || echo "")
+
+        # Check if minikube context exists
+        if ! kubectl config get-contexts minikube &>/dev/null; then
+            echo "No minikube context found - minikube hasn't been started yet."
+            echo "Starting new deployment (this will start minikube automatically)..."
+            echo ""
+            testMinikubeDeployment
+        else
+            # Switch to minikube context
+            if ! kubectl config use-context minikube &>/dev/null; then
+                echo "Failed to switch to minikube context"
+                return 1
+            fi
+
+            # Check if deployment exists
+            if helm list -n default 2>/dev/null | grep -q "metagrid-test"; then
+                echo ""
+                echo "=========================================="
+                echo " Minikube deployment found - cleaning up"
+                echo "=========================================="
+                echo ""
+                cleanupMinikubeDeploymentQuiet
+                echo ""
+                echo "Cleanup complete! Run again to redeploy."
+                read -p "Press Enter to continue..."
+            else
+                echo "No deployment found - starting new deployment..."
+                echo ""
+                testMinikubeDeployment
+            fi
+        fi
+
+        # Restore original context
+        if [ -n "$ORIGINAL_CONTEXT" ] && [ "$ORIGINAL_CONTEXT" != "minikube" ]; then
+            kubectl config use-context "$ORIGINAL_CONTEXT" 2>/dev/null || true
+        fi
+        ;;
+    3)
+        return 0
+        ;;
+    *)
+        echo "Invalid choice. Please select 1, 2, or 3."
+        toggleLocalContainers
+        ;;
+    esac
 }
 
 function installPackagesForLocalDev() {
@@ -392,6 +458,12 @@ function testMinikubeDeployment() {
     echo "=========================================="
     echo ""
 
+    # Save current kubectl context to restore later
+    ORIGINAL_CONTEXT=$(kubectl config current-context 2>/dev/null || echo "")
+    if [ -n "$ORIGINAL_CONTEXT" ]; then
+        echo "Saving current kubectl context: $ORIGINAL_CONTEXT"
+    fi
+
     # Check dependencies first
     if ! checkMinikubeDependencies; then
         return 1
@@ -405,11 +477,6 @@ function testMinikubeDeployment() {
     echo "4. Deploy Metagrid using Helm chart"
     echo "5. Wait for pods to be ready"
     echo ""
-    read -p "Continue? (y/N): " confirm
-    if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
-        echo "Cancelled."
-        return 0
-    fi
 
     # Step 1: Build containers
     echo ""
@@ -457,6 +524,15 @@ function testMinikubeDeployment() {
         echo "Minikube started"
     fi
 
+    # Ensure kubectl is using the minikube context
+    echo "Switching kubectl context to minikube..."
+    if ! kubectl config use-context minikube; then
+        echo "Failed to switch to minikube context!"
+        echo "Current context: $(kubectl config current-context)"
+        return 1
+    fi
+    echo "Using kubectl context: $(kubectl config current-context)"
+
     # Step 3: Load images into minikube
     echo ""
     echo "=========================================="
@@ -494,17 +570,15 @@ function testMinikubeDeployment() {
     fi
 
     echo "Installing Helm chart..."
+    # Use test-specific values file for minikube configuration
     if ! helm install $RELEASE_NAME helm/ \
+        -f helm/values-minikube-test.yaml \
         --set frontend.image.repository=metagrid-frontend \
         --set frontend.image.tag=$IMAGE_TAG \
         --set frontend.image.pullPolicy=Never \
         --set backend.image.repository=metagrid-backend \
         --set backend.image.tag=$IMAGE_TAG \
         --set backend.image.pullPolicy=Never \
-        --set wget.globusClientID="test-client-id" \
-        --set wget.globusClientSecret="test-client-secret" \
-        --set auth.globus.key="test-key" \
-        --set auth.globus.secret="test-secret" \
         --namespace $NAMESPACE \
         --wait \
         --timeout 5m; then
@@ -542,8 +616,138 @@ function testMinikubeDeployment() {
     echo "(This will create a tunnel and keep running until you close it)"
     echo ""
 
-    # Automatically open the service
+    # Automatically open the service using minikube service
+    # This creates a tunnel to access the frontend service
     minikube service $RELEASE_NAME-frontend -n $NAMESPACE
+
+    # Restore original kubectl context
+    if [ -n "$ORIGINAL_CONTEXT" ] && [ "$ORIGINAL_CONTEXT" != "minikube" ]; then
+        echo ""
+        echo "Restoring kubectl context to: $ORIGINAL_CONTEXT"
+        kubectl config use-context "$ORIGINAL_CONTEXT" 2>/dev/null || echo "Warning: Could not restore original context"
+    fi
+}
+
+function startMinikube() {
+    clear
+    echo "=========================================="
+    echo " Start Minikube"
+    echo "=========================================="
+    echo ""
+
+    if minikube status &> /dev/null; then
+        echo "Minikube is already running"
+        minikube status
+    else
+        echo "Starting minikube..."
+        if ! minikube start --memory=4096 --cpus=2; then
+            echo "Failed to start minikube!"
+            return 1
+        fi
+        echo ""
+        echo "Minikube started successfully!"
+    fi
+
+    echo ""
+    echo "Minikube IP: $(minikube ip)"
+    echo "Dashboard: minikube dashboard"
+}
+
+function stopMinikube() {
+    clear
+    echo "=========================================="
+    echo " Stop Minikube"
+    echo "=========================================="
+    echo ""
+
+    if ! minikube status &> /dev/null; then
+        echo "Minikube is not running."
+        return 0
+    fi
+
+    echo "Stopping minikube cluster (keeps all data)..."
+    if minikube stop; then
+        echo "Minikube stopped successfully."
+    else
+        echo "Failed to stop minikube."
+        return 1
+    fi
+}
+
+function deleteMinikube() {
+    clear
+    echo "=========================================="
+    echo " Delete Minikube Cluster"
+    echo "=========================================="
+    echo ""
+
+    if ! minikube status &> /dev/null 2>&1; then
+        echo "Minikube cluster does not exist."
+        return 0
+    fi
+
+    echo "WARNING: This will DELETE the entire minikube cluster and all data!"
+    echo "This action cannot be undone."
+    echo ""
+    read -p "Are you sure? Type 'DELETE' to confirm: " confirm
+    if [ "$confirm" != "DELETE" ]; then
+        echo "Cancelled."
+        return 0
+    fi
+
+    echo "Deleting minikube cluster..."
+    if minikube delete; then
+        echo "Minikube cluster deleted successfully."
+    else
+        echo "Failed to delete minikube cluster."
+        return 1
+    fi
+}
+
+function cleanupMinikubeDeploymentQuiet() {
+    # Cleanup without confirmation prompts (for toggle behavior)
+    RELEASE_NAME="metagrid-test"
+    NAMESPACE="default"
+
+    echo "Step 1: Checking minikube status..."
+    if ! minikube status &> /dev/null; then
+        echo "Minikube is not running."
+        return 0
+    fi
+    echo "Minikube is running"
+
+    echo ""
+    echo "Step 2: Checking for deployment..."
+    if ! helm list -n $NAMESPACE 2>/dev/null | grep -q $RELEASE_NAME; then
+        echo "No test deployment found."
+        return 0
+    fi
+    echo "Found deployment: $RELEASE_NAME"
+
+    echo ""
+    echo "Step 3: Uninstalling Helm release..."
+    if helm uninstall $RELEASE_NAME -n $NAMESPACE; then
+        echo "Helm release uninstalled"
+    else
+        echo "Failed to uninstall"
+        return 1
+    fi
+
+    echo ""
+    echo "Step 4: Cleaning up test images..."
+    TEST_IMAGES=$(minikube image ls 2>/dev/null | grep "local-test" || true)
+    if [ -z "$TEST_IMAGES" ]; then
+        echo "No test images to remove"
+    else
+        echo "Removing $(echo "$TEST_IMAGES" | wc -l) test image(s)..."
+        echo "$TEST_IMAGES" | while read -r image; do
+            if [ -n "$image" ]; then
+                echo "  Removing: $image"
+                minikube image rm "$image" 2>/dev/null || true
+            fi
+        done
+        echo "Test images removed"
+    fi
 }
 
 function cleanupMinikubeDeployment() {
@@ -553,10 +757,24 @@ function cleanupMinikubeDeployment() {
     echo "=========================================="
     echo ""
 
+    # Save current kubectl context to restore later
+    ORIGINAL_CONTEXT=$(kubectl config current-context 2>/dev/null || echo "")
+    if [ -n "$ORIGINAL_CONTEXT" ]; then
+        echo "Saving current kubectl context: $ORIGINAL_CONTEXT"
+    fi
+
     # Check if minikube is running
     if ! minikube status &> /dev/null; then
         echo "Minikube is not running. Nothing to clean up."
         return 0
+    fi
+
+    # Ensure kubectl is using the minikube context
+    echo "Switching kubectl context to minikube..."
+    if ! kubectl config use-context minikube; then
+        echo "Warning: Failed to switch to minikube context!"
+        echo "Current context: $(kubectl config current-context)"
+        return 1
     fi
 
     RELEASE_NAME="metagrid-test"
@@ -567,12 +785,9 @@ function cleanupMinikubeDeployment() {
         echo "No test deployment found (helm release '$RELEASE_NAME' not installed)."
     else
         echo "Found helm release: $RELEASE_NAME"
-        read -p "Uninstall the test deployment? (y/N): " confirm_uninstall
-        if [[ "$confirm_uninstall" =~ ^[Yy]$ ]]; then
-            echo "Uninstalling helm release..."
-            helm uninstall $RELEASE_NAME -n $NAMESPACE
-            echo "Deployment uninstalled"
-        fi
+        echo "Uninstalling helm release..."
+        helm uninstall $RELEASE_NAME -n $NAMESPACE
+        echo "Deployment uninstalled"
     fi
 
     echo ""
@@ -584,25 +799,26 @@ function cleanupMinikubeDeployment() {
     if [ -z "$TEST_IMAGES" ]; then
         echo "No test images found."
     else
-        echo "Found test images:"
-        echo "$TEST_IMAGES"
-        echo ""
-        read -p "Remove all test images? (y/N): " confirm_images
-        if [[ "$confirm_images" =~ ^[Yy]$ ]]; then
-            echo "Removing test images..."
-            # Remove each test image
-            echo "$TEST_IMAGES" | while read -r image; do
-                if [ -n "$image" ]; then
-                    echo "Removing: $image"
-                    minikube image rm "$image" 2>/dev/null || true
-                fi
-            done
-            echo "Test images removed"
-        fi
+        echo "Found test images - removing..."
+        # Remove each test image
+        echo "$TEST_IMAGES" | while read -r image; do
+            if [ -n "$image" ]; then
+                echo "Removing: $image"
+                minikube image rm "$image" 2>/dev/null || true
+            fi
+        done
+        echo "Test images removed"
     fi
 
     echo ""
     echo "Cleanup complete!"
+
+    # Restore original kubectl context
+    if [ -n "$ORIGINAL_CONTEXT" ] && [ "$ORIGINAL_CONTEXT" != "minikube" ]; then
+        echo ""
+        echo "Restoring kubectl context to: $ORIGINAL_CONTEXT"
+        kubectl config use-context "$ORIGINAL_CONTEXT" 2>/dev/null || echo "Warning: Could not restore original context"
+    fi
 }
 
 # Main Menu
@@ -661,9 +877,10 @@ function devActionsMenu() {
     echo "7 Install Packages for Local Dev"
     echo "8 Configure Production"
     echo "9 Update Version"
-    echo "10 Test Helm Deployment (Minikube)"
-    echo "11 Cleanup Minikube Test Deployment"
-    echo "12 Back to Main Menu"
+    echo "10 Start Minikube Cluster"
+    echo "11 Stop Minikube Cluster"
+    echo "12 Delete Minikube Cluster"
+    echo "13 Back to Main Menu"
     read option
     if [ -z $option ]; then
         clear
@@ -698,18 +915,21 @@ function devActionsMenu() {
             updateVersion
             return 0
         elif [ "$option" = "10" ]; then
-            testMinikubeDeployment
+            startMinikube
             return 0
         elif [ "$option" = "11" ]; then
-            cleanupMinikubeDeployment
+            stopMinikube
             return 0
         elif [ "$option" = "12" ]; then
+            deleteMinikube
+            return 0
+        elif [ "$option" = "13" ]; then
             clear
             mainMenu
         else
             clear
             echo "You entered: $option"
-            echo "Please enter a number from 1 to 12"
+            echo "Please enter a number from 1 to 13"
             devActionsMenu
         fi
     fi

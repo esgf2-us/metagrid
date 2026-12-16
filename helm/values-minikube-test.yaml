@@ -1,0 +1,47 @@
+# Minikube test-specific configuration overrides
+# These values are ONLY used during local minikube testing via manage_metagrid.sh
+
+# STAC API URL for additional projects
+stacUrl: "https://discovery.west.esgf.io"
+
+# Test credentials (already set in script, but documented here)
+wget:
+  globusClientID: "test-client-id"
+  globusClientSecret: "test-client-secret"
+
+auth:
+  globus:
+    key: "test-key"
+    secret: "test-secret"
+
+# Optional: Customize banner/footer for test environment
+bannerText: |
+  This is a MiniKube development instance being run locally.
+  For production, checkout this link: [https://metagrid.esgf-west.org/search](https://metagrid.esgf-west.org/search)
+
+footerText: |
+  Privacy & Legal Notice: [https://www.llnl.gov/disclaimer.html](https://www.llnl.gov/disclaimer.html)
+  Learn about the Department of Energy's Vulnerability Disclosure Program (VDP):
+  [https://doe.responsibledisclosure.com/hc/en-us](https://doe.responsibledisclosure.com/hc/en-us)
+
+# supportInfo: |
+#   For testing questions, contact your-email@example.com
+
+# Optional: Reduce resource requests for local testing
+backend:
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+
+frontend:
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "500m"

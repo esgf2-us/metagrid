@@ -6,4 +6,5 @@ metadata:
     app.kubernetes.io/component: frontend
     {{- include "metagrid.labels" . | nindent 4 }}
 data:
-  projects.json: {{ toJson .Values.projectsConfig | quote }}
+  projects.json: |-
+    {{ .Files.Get "projects.json" | default (toJson .Values.projectsConfig) | nindent 4 }}

@@ -27,7 +27,20 @@ CMD [ "pnpm", "start" ]
 
 # Build production environment
 FROM nginx/nginx-unprivileged:stable AS prod
+
+# Copy built app
 COPY --from=build /app/build /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Copy nginx config template (will be processed by entrypoint)
+COPY nginx.conf.template /etc/nginx/conf.d/default.conf.template
+
+# Copy entrypoint script
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+USER root
+RUN chmod +x /docker-entrypoint.sh
+USER nginx
 
 EXPOSE 8080
+
+# Use custom entrypoint that processes nginx config template
+ENTRYPOINT ["/docker-entrypoint.sh"]
