@@ -51,7 +51,7 @@ spec:
             fieldRef:
               fieldPath: status.podIP
         - name: DJANGO_ALLOWED_HOSTS
-          {{- $hosts := list "localhost" "$(THIS_POD_IP)" }}
+          {{- $hosts := list "localhost" "127.0.0.1" "$(THIS_POD_IP)" (printf "%s-backend" (include "metagrid.fullname" .)) }}
           {{- range .Values.ingress.hosts }}
             {{- $hosts = append $hosts . }}
           {{- end }}

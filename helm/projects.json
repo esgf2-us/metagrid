@@ -1,0 +1,461 @@
+{
+  "additionalProjects": [
+    {
+      "name": "CMIP7 STAC WEST",
+      "projectName": "CMIP7",
+      "fullName": "Coupled Model Intercomparison Project Phase 7",
+      "projectUrl": "https://wcrp-cmip.org/cmip-phases/cmip7/",
+      "stacApiUrl": "https://discovery.west.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": ["source_id", "institution_id", "experiment_id"],
+        "Classifications": [
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" },
+          { "title": "variable_suffix", "facet": "variable_branding_suffix" },
+          "region",
+          "realm"
+        ],
+        "Resolutions": ["nominal_resolution"],
+        "Labels": [
+          "area_label",
+          "vertical_label",
+          "temporal_label",
+          "horizontal_label",
+          "variant_label",
+          "grid_label"
+        ]
+      },
+      "clickableFacets": {
+        "source_id": {
+          "urlTemplate": "https://emd.wcrp-cmip.org/docs/Data_Users/Model_viewer/?model={value}"
+        }
+      }
+    },
+    {
+      "name": "CMIP7 STAC EAST",
+      "projectName": "CMIP7",
+      "fullName": "Coupled Model Intercomparison Project Phase 7",
+      "projectUrl": "https://wcrp-cmip.org/cmip-phases/cmip7/",
+      "stacApiUrl": "https://discovery.east.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": ["source_id", "institution_id", "experiment_id"],
+        "Classifications": [
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" },
+          { "title": "variable_suffix", "facet": "variable_branding_suffix" },
+          "region",
+          "realm"
+        ],
+        "Resolutions": ["nominal_resolution"],
+        "Labels": [
+          "area_label",
+          "vertical_label",
+          "temporal_label",
+          "horizontal_label",
+          "variant_label",
+          "grid_label"
+        ]
+      },
+      "clickableFacets": {
+        "source_id": {
+          "urlTemplate": "https://emd.wcrp-cmip.org/docs/Data_Users/Model_viewer/?model={value}"
+        }
+      }
+    },
+    {
+      "name": "CMIP7 STAC WEST INT",
+      "projectName": "CMIP7",
+      "fullName": "Coupled Model Intercomparison Project Phase 7",
+      "projectUrl": "https://wcrp-cmip.org/cmip-phases/cmip7/",
+      "stacApiUrl": "https://discovery-int.west.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": ["source_id", "institution_id", "experiment_id"],
+        "Classifications": [
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" },
+          { "title": "variable_suffix", "facet": "variable_branding_suffix" },
+          "region",
+          "realm"
+        ],
+        "Resolutions": ["nominal_resolution"],
+        "Labels": [
+          "area_label",
+          "vertical_label",
+          "temporal_label",
+          "horizontal_label",
+          "variant_label",
+          "grid_label"
+        ]
+      },
+      "clickableFacets": {
+        "source_id": {
+          "urlTemplate": "https://emd.wcrp-cmip.org/docs/Data_Users/Model_viewer/?model={value}"
+        }
+      }
+    },
+    {
+      "name": "CMIP7 STAC EAST INT",
+      "projectName": "CMIP7",
+      "fullName": "Coupled Model Intercomparison Project Phase 7",
+      "projectUrl": "https://wcrp-cmip.org/cmip-phases/cmip7/",
+      "stacApiUrl": "https://discovery-int.east.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": ["source_id", "institution_id", "experiment_id"],
+        "Classifications": [
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" },
+          { "title": "variable_suffix", "facet": "variable_branding_suffix" },
+          "region",
+          "realm"
+        ],
+        "Resolutions": ["nominal_resolution"],
+        "Labels": [
+          "area_label",
+          "vertical_label",
+          "temporal_label",
+          "horizontal_label",
+          "variant_label",
+          "grid_label"
+        ]
+      },
+      "clickableFacets": {
+        "source_id": {
+          "urlTemplate": "https://emd.wcrp-cmip.org/docs/Data_Users/Model_viewer/?model={value}"
+        }
+      }
+    },
+    {
+      "name": "CMIP6 STAC WEST",
+      "projectName": "CMIP6",
+      "fullName": "Coupled Model Intercomparison Project Phase 6",
+      "projectUrl": "https://wcrp-cmip.org/cmip-phases/cmip6/",
+      "stacApiUrl": "https://discovery.west.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": [
+          "source_id",
+          "source_type",
+          "experiment_id",
+          "sub_experiment_id",
+          "institution_id"
+        ],
+        "Classifications": [
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" },
+          "table_id",
+          "realm"
+        ],
+        "Resolutions": ["nominal_resolution"],
+        "Labels": ["grid_label", "variant_label"]
+      }
+    },
+    {
+      "name": "CMIP6 STAC EAST",
+      "projectName": "CMIP6",
+      "fullName": "Coupled Model Intercomparison Project Phase 6",
+      "projectUrl": "https://wcrp-cmip.org/cmip-phases/cmip6/",
+      "stacApiUrl": "https://discovery.east.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": [
+          "source_id",
+          "source_type",
+          "experiment_id",
+          "sub_experiment_id",
+          "institution_id"
+        ],
+        "Classifications": [
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" },
+          "table_id",
+          "realm"
+        ],
+        "Resolutions": ["nominal_resolution"],
+        "Labels": ["grid_label", "variant_label"]
+      }
+    },
+    {
+      "name": "CMIP6 STAC WEST INT",
+      "projectName": "CMIP6",
+      "fullName": "Coupled Model Intercomparison Project Phase 6",
+      "projectUrl": "https://wcrp-cmip.org/cmip-phases/cmip6/",
+      "stacApiUrl": "https://discovery-int.west.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": [
+          "source_id",
+          "source_type",
+          "experiment_id",
+          "sub_experiment_id",
+          "institution_id"
+        ],
+        "Classifications": [
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" },
+          "table_id",
+          "realm"
+        ],
+        "Resolutions": ["nominal_resolution"],
+        "Labels": ["grid_label", "variant_label"]
+      }
+    },
+    {
+      "name": "CMIP6 STAC EAST INT",
+      "projectName": "CMIP6",
+      "fullName": "Coupled Model Intercomparison Project Phase 6",
+      "projectUrl": "https://wcrp-cmip.org/cmip-phases/cmip6/",
+      "stacApiUrl": "https://discovery-int.east.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": [
+          "source_id",
+          "source_type",
+          "experiment_id",
+          "sub_experiment_id",
+          "institution_id"
+        ],
+        "Classifications": [
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" },
+          "table_id",
+          "realm"
+        ],
+        "Resolutions": ["nominal_resolution"],
+        "Labels": ["grid_label", "variant_label"]
+      }
+    },
+    {
+      "name": "CORDEX CMIP6 WEST",
+      "projectName": "CORDEX-CMIP6",
+      "fullName": "Coordinated Regional Climate Downscaling Experiment from CMIP6",
+      "projectUrl": "https://cordex.org/",
+      "stacApiUrl": "https://discovery.west.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": ["institution_id", "source_id", "source_type", "version_realization"],
+        "Classifications": [
+          "domain",
+          "domain_id",
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" }
+        ],
+        "DrivingIDs": [
+          "driving_experiment_id",
+          "driving_source_id",
+          "driving_institution_id",
+          "driving_variant_label"
+        ]
+      }
+    },
+    {
+      "name": "CORDEX CMIP6 EAST",
+      "projectName": "CORDEX-CMIP6",
+      "fullName": "Coordinated Regional Climate Downscaling Experiment from CMIP6",
+      "projectUrl": "https://cordex.org/",
+      "stacApiUrl": "https://discovery.east.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": ["institution_id", "source_id", "source_type"],
+        "Classifications": [
+          "domain",
+          "domain_id",
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" }
+        ],
+        "DrivingIDs": [
+          "driving_experiment_id",
+          "driving_source_id",
+          "driving_institution_id",
+          "driving_variant_label"
+        ]
+      }
+    },
+    {
+      "name": "CORDEX CMIP6 WEST INT",
+      "projectName": "CORDEX-CMIP6",
+      "fullName": "Coordinated Regional Climate Downscaling Experiment from CMIP6",
+      "projectUrl": "https://cordex.org/",
+      "stacApiUrl": "https://discovery-int.west.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": ["institution_id", "source_id", "source_type"],
+        "Classifications": [
+          "domain",
+          "domain_id",
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" }
+        ],
+        "DrivingIDs": [
+          "driving_experiment_id",
+          "driving_source_id",
+          "driving_institution_id",
+          "driving_variant_label"
+        ]
+      }
+    },
+    {
+      "name": "CORDEX CMIP6 EAST INT",
+      "projectName": "CORDEX-CMIP6",
+      "fullName": "Coordinated Regional Climate Downscaling Experiment from CMIP6",
+      "projectUrl": "https://cordex.org/",
+      "stacApiUrl": "https://discovery-int.east.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": ["institution_id", "source_id", "source_type"],
+        "Classifications": [
+          "domain",
+          "domain_id",
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" }
+        ],
+        "DrivingIDs": [
+          "driving_experiment_id",
+          "driving_source_id",
+          "driving_institution_id",
+          "driving_variant_label"
+        ]
+      }
+    },
+    {
+      "name": "CMIP6Plus STAC WEST",
+      "projectName": "CMIP6Plus",
+      "fullName": "Coupled Model Intercomparison Project Phase 6",
+      "projectUrl": "https://wcrp-cmip.org/cmip-phases/cmip6/",
+      "stacApiUrl": "https://discovery.west.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": [
+          "source_id",
+          "source_type",
+          "experiment_id",
+          "sub_experiment_id",
+          "institution_id"
+        ],
+        "Classifications": [
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" },
+          "table_id",
+          "realm"
+        ],
+        "Resolutions": ["nominal_resolution"],
+        "Labels": ["grid_label", "variant_label"]
+      }
+    },
+    {
+      "name": "CMIP6Plus STAC EAST",
+      "projectName": "CMIP6Plus",
+      "fullName": "Coupled Model Intercomparison Project Phase 6",
+      "projectUrl": "https://wcrp-cmip.org/cmip-phases/cmip6/",
+      "stacApiUrl": "https://discovery.east.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": [
+          "source_id",
+          "source_type",
+          "experiment_id",
+          "sub_experiment_id",
+          "institution_id"
+        ],
+        "Classifications": [
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" },
+          "table_id",
+          "realm"
+        ],
+        "Resolutions": ["nominal_resolution"],
+        "Labels": ["grid_label", "variant_label"]
+      }
+    },
+    {
+      "name": "CMIP6Plus STAC WEST INT",
+      "projectName": "CMIP6Plus",
+      "fullName": "Coupled Model Intercomparison Project Phase 6",
+      "projectUrl": "https://wcrp-cmip.org/cmip-phases/cmip6/",
+      "stacApiUrl": "https://discovery-int.west.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": [
+          "source_id",
+          "source_type",
+          "experiment_id",
+          "sub_experiment_id",
+          "institution_id"
+        ],
+        "Classifications": [
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" },
+          "table_id",
+          "realm"
+        ],
+        "Resolutions": ["nominal_resolution"],
+        "Labels": ["grid_label", "variant_label"]
+      }
+    },
+    {
+      "name": "CMIP6Plus STAC EAST INT",
+      "projectName": "CMIP6Plus",
+      "fullName": "Coupled Model Intercomparison Project Phase 6",
+      "projectUrl": "https://wcrp-cmip.org/cmip-phases/cmip6/",
+      "stacApiUrl": "https://discovery-int.east.esgf.io",
+      "facetsByGroup": {
+        "General": ["mip_era", { "title": "data_node", "facet": "alternate_name" }, "activity_id"],
+        "Identifiers": [
+          "source_id",
+          "source_type",
+          "experiment_id",
+          "sub_experiment_id",
+          "institution_id"
+        ],
+        "Classifications": [
+          "frequency",
+          "variable_id",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" },
+          "table_id",
+          "realm"
+        ],
+        "Resolutions": ["nominal_resolution"],
+        "Labels": ["grid_label", "variant_label"]
+      }
+    },
+    {
+      "name": "obs4MIPs STAC",
+      "projectName": "obs4MIPs",
+      "fullName": "Observations for Model Intercomparison Projects",
+      "projectUrl": "https://pcmdi.github.io/obs4MIPs/dataOnESGF.html",
+      "facetsByGroup": {
+        "General": ["product", "data_node", "source_type", "cmor_version", "nominal_resolution"],
+        "Classifications": [
+          "frequency",
+          "realm",
+          "region",
+          "variable_id",
+          "variable_long_name",
+          { "title": "cf_standard_name", "facet": "variable_cf_standard_name" }
+        ],
+        "Identifiers": ["source_id", "institution_id"],
+        "Labels": ["grid_label", "variant_label"]
+      }
+    }
+  ],
+  "whitelist": [],
+  "blacklist": []
+}
