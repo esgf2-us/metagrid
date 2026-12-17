@@ -55,6 +55,11 @@ spec:
           {{- range .Values.ingress.hosts }}
             {{- $hosts = append $hosts . }}
           {{- end }}
+          {{- $admin := .Values.admin | default dict }}
+          {{- $adminIngressConfig := $admin.ingress | default dict }}
+          {{- range $adminIngressConfig.hosts }}
+            {{- $hosts = append $hosts . }}
+          {{- end }}
           value: {{ toJson $hosts | quote }}
         ports:
         - name: http

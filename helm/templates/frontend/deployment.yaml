@@ -15,8 +15,9 @@ spec:
       {{- include "metagrid.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.frontend.podAnnotations }}
       annotations:
+        checksum/projects-config: {{ include (print $.Template.BasePath "/frontend/configmap.yaml") . | sha256sum }}
+      {{- with .Values.frontend.podAnnotations }}
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:

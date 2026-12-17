@@ -41,6 +41,21 @@ data:
   {{- end }}
   METAGRID_GLOBUS_NODES: {{ toJson .Values.globusNodes | quote }}
   GUNICORN_WORKERS: {{ .Values.django.gunicornWorkers | quote }}
+  {{- $djangoConfig := .Values.django.config | default dict }}
+  {{- if not (hasKey $djangoConfig "DJANGO_CSRF_TRUSTED_ORIGINS") }}
+  {{- $csrfOrigins := list "http://localhost:8080" }}
+  {{- range .Values.ingress.hosts }}
+  {{- $csrfOrigins = append $csrfOrigins (printf "http://%s" .) }}
+  {{- $csrfOrigins = append $csrfOrigins (printf "https://%s" .) }}
+  {{- end }}
+  {{- $admin := .Values.admin | default dict }}
+  {{- $adminIngressConfig := $admin.ingress | default dict }}
+  {{- range $adminIngressConfig.hosts }}
+  {{- $csrfOrigins = append $csrfOrigins (printf "http://%s" .) }}
+  {{- $csrfOrigins = append $csrfOrigins (printf "https://%s" .) }}
+  {{- end }}
+  DJANGO_CSRF_TRUSTED_ORIGINS: {{ toJson $csrfOrigins | quote }}
+  {{- end }}
   {{- range $key, $value := .Values.django.config }}
   {{ $key }}: {{ $value | quote }}
   {{- end }}

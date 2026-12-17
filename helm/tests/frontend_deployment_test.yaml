@@ -1,6 +1,7 @@
 suite: test frontend deployment
 templates:
   - templates/frontend/secret.yaml
+  - templates/frontend/configmap.yaml
   - templates/frontend/deployment.yaml
 release:
   name: metagrid
